@@ -1,0 +1,107 @@
+{% extends 'academic/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Formulario Profesores -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h2 class="h5 mb-0">Agregar Profesor</h2>
+            </div>
+            <div class="card-body">
+                <form id="form-profesor">
+                    <div class="mb-3">
+                        <label>Nombre</label>
+                        <input type="text" id="first_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Apellido</label>
+                        <input type="text" id="last_name" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Guardar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla Profesores -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h2 class="h5 mb-0">Listado de Profesores</h2>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Acción</th></tr>
+                    </thead>
+                    <tbody id="tabla-profesores">
+                        <tr><td colspan="4">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const tbody = document.getElementById('tabla-profesores');
+    const form = document.getElementById('form-profesor');
+
+    function cargarProfesores() {
+        fetch('/api/teachers/')
+            .then(response => response.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center">No hay profesores registrados.</td></tr>';
+                    return;
+                }
+                data.forEach(prof => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${prof.id}</td>
+                            <td>${prof.first_name}</td>
+                            <td>${prof.last_name}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="eliminarProfesor(${prof.id})">Borrar</button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const data = {
+            first_name: document.getElementById('first_name').value,
+            last_name: document.getElementById('last_name').value
+        };
+        
+        fetch('/api/teachers/', {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => {
+            if (response.ok) {
+                form.reset();
+                cargarProfesores();
+            } else {
+                alert('Error al guardar el profesor.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+
+    function eliminarProfesor(id) {
+        fetch(`/api/teachers/${id}/`, {
+            method: 'DELETE'
+        }).then(() => cargarProfesores());
+    }
+
+    cargarProfesores();
+</script>
+{% endblock %}

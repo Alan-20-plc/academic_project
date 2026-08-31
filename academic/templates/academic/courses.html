@@ -1,0 +1,123 @@
+{% extends 'academic/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- Formulario -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h2 class="h5 mb-0">Agregar Curso</h2>
+            </div>
+            <div class="card-body">
+                <form id="form-curso">
+                    <div class="mb-3">
+                        <label>Nombre de la Asignatura</label>
+                        <input type="text" id="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Profesor Asignado</label>
+                        <select id="teacher_id" class="form-control" required>
+                            <option value="">Cargando profesores...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Guardar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h2 class="h5 mb-0">Listado de Cursos</h2>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>ID</th><th>Asignatura</th><th>Profesor</th><th>Acción</th></tr>
+                    </thead>
+                    <tbody id="tabla-cursos">
+                        <tr><td colspan="4">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const tbodyCursos = document.getElementById('tabla-cursos');
+    const selectTeacher = document.getElementById('teacher_id');
+    const formCurso = document.getElementById('form-curso');
+
+    function cargarProfesores() {
+        fetch('/api/teachers/')
+            .then(res => res.json())
+            .then(data => {
+                selectTeacher.innerHTML = '<option value="">Seleccione un profesor...</option>';
+                data.forEach(p => {
+                    selectTeacher.innerHTML += `<option value="${p.id}">${p.first_name} ${p.last_name}</option>`;
+                });
+            });
+    }
+
+    function cargarCursos() {
+        fetch('/api/courses/')
+            .then(res => res.json())
+            .then(data => {
+                tbodyCursos.innerHTML = '';
+                if(data.length === 0) {
+                    tbodyCursos.innerHTML = '<tr><td colspan="4" class="text-center">No hay cursos registrados.</td></tr>';
+                    return;
+                }
+                data.forEach(c => {
+                    let nombreProfesor = 'Sin asignar';
+                    if (c.teacher && typeof c.teacher === 'object') {
+                        nombreProfesor = `${c.teacher.first_name} ${c.teacher.last_name}`;
+                    } else if (c.teacher) {
+                        nombreProfesor = `Profesor ID: ${c.teacher}`;
+                    }
+
+                    tbodyCursos.innerHTML += `
+                        <tr>
+                            <td>${c.id}</td>
+                            <td>${c.name}</td>
+                            <td>${nombreProfesor}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="eliminar(${c.id})">Borrar</button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    }
+
+    formCurso.addEventListener('submit', e => {
+        e.preventDefault();
+        const data = {
+            name: document.getElementById('name').value,
+            teacher: document.getElementById('teacher_id').value
+        };
+        
+        fetch('/api/courses/', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(data)
+        }).then(res => {
+            if(res.ok) {
+                formCurso.reset();
+                cargarCursos();
+            } else {
+                alert('Error al guardar el curso');
+            }
+        });
+    });
+
+    function eliminar(id) {
+        fetch(`/api/courses/${id}/`, {method: 'DELETE'}).then(() => cargarCursos());
+    }
+
+    cargarProfesores();
+    cargarCursos();
+</script>
+{% endblock %}

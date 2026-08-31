@@ -1,0 +1,20 @@
+PROMPT DEL ALUMNO:
+Actúa como un desarrollador Backend. Genera un conjunto de datos de prueba en formato JSON puro para mi base de datos de Gestión Académica. Necesito datos para las tablas Teacher (first_name, last_name), Course (name, teacher_id) y Student (first_name, last_name).
+
+RESPUESTA DE LA IA (GEMINI):
+Aquí tienes los datos ficticios en formato JSON para precargar en tu API REST o usarlos como prueba en Django DRF:
+
+{
+  "teachers": [
+    {"first_name": "Marcelo", "last_name": "Alvarado"},
+    {"first_name": "Alan", "last_name": "Turing"}
+  ],
+  "courses": [
+    {"name": "Desarrollo Backend", "teacher_id": 1},
+    {"name": "Bases de Datos Relacionales", "teacher_id": 2}
+  ],
+  "students": [
+    {"first_name": "Juan", "last_name": "Pérez"},
+    {"first_name": "María", "last_name": "González"}
+  ]
+}

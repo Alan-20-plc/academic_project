@@ -1,0 +1,99 @@
+{% extends 'academic/base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- 1. Formulario para Agregar Estudiantes -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-success text-white">
+                <h2 class="h5 mb-0">Agregar Estudiante</h2>
+            </div>
+            <div class="card-body">
+                <form id="form-estudiante">
+                    <div class="mb-3">
+                        <label>Nombre</label>
+                        <input type="text" id="first_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label>Apellido</label>
+                        <input type="text" id="last_name" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Guardar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Tabla para Listar y Eliminar -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h2 class="h5 mb-0">Listado de Estudiantes</h2>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr><th>ID</th><th>Nombre</th><th>Apellido</th><th>Acción</th></tr>
+                    </thead>
+                    <tbody id="tabla-estudiantes">
+                        <tr><td colspan="4">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const tbody = document.getElementById('tabla-estudiantes');
+    const form = document.getElementById('form-estudiante');
+
+    // Función 1: Leer (GET)
+    function cargarEstudiantes() {
+        fetch('/api/students/')
+            .then(response => response.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                data.forEach(est => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${est.id}</td>
+                            <td>${est.first_name}</td>
+                            <td>${est.last_name}</td>
+                            <td>
+                                <button class="btn btn-danger btn-sm" onclick="eliminarEstudiante(${est.id})">Borrar</button>
+                            </td>
+                        </tr>`;
+                });
+            });
+    }
+
+    // Función 2: Crear (POST)
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Evita que la página recargue
+        const data = {
+            first_name: document.getElementById('first_name').value,
+            last_name: document.getElementById('last_name').value
+        };
+        
+        fetch('/api/students/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        }).then(() => {
+            form.reset(); // Limpia los cuadros de texto
+            cargarEstudiantes(); // Actualiza la tabla automáticamente
+        });
+    });
+
+    // Función 3: Eliminar (DELETE)
+    function eliminarEstudiante(id) {
+        fetch(`/api/students/${id}/`, {
+            method: 'DELETE'
+        }).then(() => cargarEstudiantes()); // Actualiza la tabla automáticamente
+    }
+
+    // Cargar la tabla apenas entras a la página
+    cargarEstudiantes();
+</script>
+{% endblock %}
